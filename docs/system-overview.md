@@ -75,7 +75,7 @@ Found while writing this document. "Tested" means the behaviour was reproduced; 
 | --- | --- | --- |
 | No `v1` image exists on GHCR. Images are tagged `1` and `v1.4.0`, but the action pulls its own ref. | `uses: matt20013/abc_docker@v1` cannot pull its image. The editor repository's `build-media.yml` uses `@v1`. The same applies to `@v1.4`. | Tested: registry returns 404 for `v1` |
 | Changed-file detection needs git history, and `actions/checkout` fetches one commit by default. | Every file is rebuilt unless the workflow sets `fetch-depth: 0`. | Tested |
-| The image's entrypoint ignores its arguments. | `docker run <image> <command>` runs the entrypoint, not the command. `integration-test.yml` calls the image this way, so it does not test the scripts it names. | Tested |
+| The image's entrypoint ignores its arguments. | `docker run <image> <command>` runs the entrypoint, not the command. Use `--entrypoint` to run a script directly. | Tested |
 | `generate_mp3.py` stops at the first tune that fails, and `skip_errors` defaults to true. | One bad tune silently loses the MP3s for every tune after it, and the job still passes. | Read |
 | `generate_mp3.py` splits commands on spaces and needs a `T:` field. | File paths containing spaces and untitled tunes fail. | Read |
 | `generate_csv.py` and `generate_mp3.py` reject information fields before the first `X:`. | A *file header* crashes both scripts. | Tested for CSV; MP3 uses the same parsing |
