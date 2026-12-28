@@ -2,6 +2,8 @@
 
 Docker image including tools to work with ABC music notation.
 
+This is the engine behind the ABC Tune Book repositories. See the [system overview](docs/system-overview.md), [glossary](docs/glossary.md) and [architecture decisions](docs/adr/README.md).
+
 This image contains:
 - `abcm2ps`: For converting ABC to PostScript/PDF.
 - `abcmidi`: For converting ABC to MIDI.
@@ -35,12 +37,12 @@ To run the tools, you generally need to mount your local directories containing 
 Start a shell in the container:
 
 ```bash
-docker run -it \
+docker run -it --entrypoint bash \
   -v ${PWD}/abcs:/abcs \
   -v ${PWD}/mp3s:/mp3s \
   -v ${PWD}/pdfs:/pdfs \
   -v ${PWD}/csvs:/csvs \
-  abc bash
+  abc
 ```
 
 ### Scripts
@@ -128,7 +130,7 @@ There are helper scripts to process all ABC files in the `/abcs` directory
 
 ### Clean up ABC files
 Fixes Windows line endings (CRLF) and trailing spaces that cause `abc2midi` to crash.
-`docker run -it -v ${PWD}/abcs:/abcs/ abc ./clean_abc.sh ../abcs/tunes.abc`.
+`docker run -it --entrypoint ./clean_abc.sh -v ${PWD}/abcs:/abcs/ abc ../abcs/tunes.abc`.
 
 ## CI / GitHub Actions
 
@@ -156,13 +158,13 @@ jobs:
 
     - name: Generate Media
       run: |
-        docker run --rm \
+        docker run --rm --entrypoint bash \
           -v ${{ github.workspace }}/abcs:/abcs \
           -v ${{ github.workspace }}/pdfs:/pdfs \
           -v ${{ github.workspace }}/mp3s:/mp3s \
           -v ${{ github.workspace }}/csvs:/csvs \
           matt20013/abc-docker \
-          bash -c "cd /scripts && ./create_all_pdfs.sh && ./generate_all_mp3s.sh"
+          -c "cd /scripts && ./create_all_pdfs.sh && ./generate_all_mp3s.sh"
 
     - name: Upload Artifacts
       uses: actions/upload-artifact@v3
