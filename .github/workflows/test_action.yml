@@ -36,3 +36,27 @@ jobs:
           ls -R my_mp3s
           test -f my_pdfs/test_tune.pdf
           find my_mp3s -name "*.mp3"
+
+      # Test 3: Version footer. Mounts this checkout's scripts, because the
+      # published image does not contain them yet.
+      - name: Create PDF with a version file
+        run: |
+          mkdir -p footer_test
+          cp test_data/abcs/test_tune.abc footer_test/
+          echo "1.2.3" > footer_test/test_tune.version
+          docker run --rm \
+            -v "$PWD/scripts":/scripts \
+            -v "$PWD/footer_test":/work \
+            -e ABC_FILENAME=test_tune \
+            -e ABC_DIR=/work \
+            -e PDF_DIR=/work \
+            -e GIT_HASH=abc1234 \
+            --entrypoint /scripts/create_pdf.sh \
+            ghcr.io/matt20013/abc_docker:latest
+      - name: Verify the footer is in the PDF
+        run: |
+          docker run --rm -v "$PWD/footer_test":/work --entrypoint gs \
+            ghcr.io/matt20013/abc_docker:latest \
+            -q -dNOPAUSE -dBATCH -sDEVICE=txtwrite -sOutputFile=- /work/test_tune.pdf \
+            | tee footer_test/text.txt
+          grep -F "test_tune v1.2.3 (Commit: abc1234)" footer_test/text.txt
