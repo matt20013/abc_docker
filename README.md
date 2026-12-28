@@ -66,6 +66,9 @@ export ABC_FILENAME=tunes
 - `ABC_FILENAME`: (Required) The name of the ABC file without extension (e.g., `tunes` for `tunes.abc`).
 - `ABC_DIR`: Directory containing ABC files (default: `/abcs`).
 - `PDF_DIR`: Directory for output PDFs (default: `/pdfs`).
+- `GIT_HASH`: (Optional) Commit to print in the footer.
+
+**Version footer:** If `<name>.version` exists beside the ABC file, or `GIT_HASH` is set, each music page gets a footer such as `tunes v1.0.0 (Commit: abc1234)`. This replaces the footer from the format file. With `GIT_HASH` but no version file, the version reads `Draft`. With neither, the format file's footer is kept.
 
 #### 2. Generate MP3 (`generate_mp3.py`)
 

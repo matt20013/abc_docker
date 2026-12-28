@@ -35,20 +35,44 @@ fi
 # Ensure output directory exists (for subdirectories in ABC_FILENAME)
 mkdir -p "$(dirname "$PDF_DIR/${ABC_FILENAME}_raw.ps")"
 
+# Print the tunebook's version and commit in the footer, in place of the one in
+# its format file. Only done when there is a <name>.version file or GIT_HASH is
+# set, so other callers keep their own footer.
+FOOTER_ARGS=()
+VERSION_FILE="$ABC_DIR/${ABC_FILENAME}.version"
+if [ -f "$VERSION_FILE" ] || [ -n "$GIT_HASH" ]; then
+    LABEL="$(basename "$ABC_FILENAME") Draft"
+    if [ -f "$VERSION_FILE" ]; then
+        LABEL="$(basename "$ABC_FILENAME") v$(tr -d '[:space:]' < "$VERSION_FILE")"
+    fi
+    if [ -n "$GIT_HASH" ]; then
+        LABEL="$LABEL (Commit: $GIT_HASH)"
+    fi
+
+    # Kept out of PDF_DIR because callers commit everything in there.
+    FOOTER_DIR="$(mktemp -d)"
+    trap 'rm -rf "$FOOTER_DIR"' EXIT
+    # A format file takes "footer", not "%%footer", which abcm2ps ignores as a
+    # comment. $P0 and $P1 are the page number on even and odd pages.
+    printf 'footer "$P0\t%s\t$P1"\n' "$LABEL" > "$FOOTER_DIR/version_footer.fmt"
+    # Must come after the main format file, because the last footer wins.
+    FOOTER_ARGS=(-F "$FOOTER_DIR/version_footer.fmt")
+fi
+
 if test -f "$ABC_DIR/${ABC_FILENAME}.fmt"; then
-    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "$ABC_DIR/${ABC_FILENAME}.fmt" "$ABC_DIR/${ABC_FILENAME}.abc"
+    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "$ABC_DIR/${ABC_FILENAME}.fmt" "${FOOTER_ARGS[@]}" "$ABC_DIR/${ABC_FILENAME}.abc"
 elif test -f "$ABC_DIR/default.fmt"; then
     echo WARNING "$ABC_DIR/${ABC_FILENAME}.fmt" DOES NOT EXIST. Using "$ABC_DIR/default.fmt"
-    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "$ABC_DIR/default.fmt" "$ABC_DIR/${ABC_FILENAME}.abc"
+    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "$ABC_DIR/default.fmt" "${FOOTER_ARGS[@]}" "$ABC_DIR/${ABC_FILENAME}.abc"
 elif test -f "/scripts/default.fmt"; then
     echo WARNING "$ABC_DIR/${ABC_FILENAME}.fmt" DOES NOT EXIST. Using "/scripts/default.fmt"
-    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "/scripts/default.fmt" "$ABC_DIR/${ABC_FILENAME}.abc"
+    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "/scripts/default.fmt" "${FOOTER_ARGS[@]}" "$ABC_DIR/${ABC_FILENAME}.abc"
 elif test -f "$SCRIPT_DIR/default.fmt"; then
     echo WARNING "$ABC_DIR/${ABC_FILENAME}.fmt" DOES NOT EXIST. Using "$SCRIPT_DIR/default.fmt"
-    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "$SCRIPT_DIR/default.fmt" "$ABC_DIR/${ABC_FILENAME}.abc"
+    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" -F "$SCRIPT_DIR/default.fmt" "${FOOTER_ARGS[@]}" "$ABC_DIR/${ABC_FILENAME}.abc"
 else
     echo WARNING "$ABC_DIR/${ABC_FILENAME}.fmt" AND default.fmt DO NOT EXIST. Running without format file.
-    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" "$ABC_DIR/${ABC_FILENAME}.abc"
+    abcm2ps -O "$PDF_DIR/${ABC_FILENAME}_raw.ps" "${FOOTER_ARGS[@]}" "$ABC_DIR/${ABC_FILENAME}.abc"
 fi
 
 RET_CODE=$?
