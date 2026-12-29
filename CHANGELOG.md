@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/matt20013/abc_docker/compare/v1.4.0...v1.4.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* print tunebook version and commit in the PDF footer ([56bd226](https://github.com/matt20013/abc_docker/commit/56bd2263d91b3fbfe3c3cbfe7c269a07fd8436d4))
+* print tunebook version and commit in the PDF footer ([4a9ea0f](https://github.com/matt20013/abc_docker/commit/4a9ea0fba1ff25d84fe18a45870a99ddaad00e2c))
+
 ## [1.4.0](https://github.com/matt20013/abc_docker/compare/v1.3.1...v1.4.0) (2026-02-24)
 
 
